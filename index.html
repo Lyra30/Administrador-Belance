@@ -827,7 +827,13 @@ new MutationObserver(grow).observe($('main'),{childList:true,subtree:true});
 main.addEventListener('input',e=>{if(e.target.matches('textarea.grow')){e.target.style.height='auto';e.target.style.height=e.target.scrollHeight+2+'px'}});
 main.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('textarea.grow'))e.preventDefault()});
 window.addEventListener('resize',grow);
-const sha=async t=>{try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('belance:'+t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}catch(e){let h=7;for(const c of 'belance:'+t)h=(h*31+c.charCodeAt(0))|0;return 'x'+h}};
+const sha256js=str=>{const K=[],H=[];let n=2,c=0;const fr=x=>(x-Math.floor(x))*4294967296|0;while(c<64){let p=1;for(let i=2;i*i<=n;i++)if(n%i===0){p=0;break}if(p){if(c<8)H[c]=fr(Math.pow(n,1/2));K[c++]=fr(Math.pow(n,1/3))}n++}
+ const b=[...new TextEncoder().encode(str)],l=b.length*8;b.push(0x80);while(b.length%64!==56)b.push(0);for(let i=7;i>=0;i--)b.push(i>3?0:(l>>>(i*8))&255);
+ const r=(x,k)=>(x>>>k)|(x<<(32-k));for(let o=0;o<b.length;o+=64){const w=[];for(let i=0;i<16;i++)w[i]=(b[o+4*i]<<24)|(b[o+4*i+1]<<16)|(b[o+4*i+2]<<8)|b[o+4*i+3];for(let i=16;i<64;i++){const s0=r(w[i-15],7)^r(w[i-15],18)^(w[i-15]>>>3),s1=r(w[i-2],17)^r(w[i-2],19)^(w[i-2]>>>10);w[i]=(w[i-16]+s0+w[i-7]+s1)|0}
+ let[a,bb,cc,d,e,f,g,h]=H;for(let i=0;i<64;i++){const S1=r(e,6)^r(e,11)^r(e,25),ch=(e&f)^(~e&g),t1=(h+S1+ch+K[i]+w[i])|0,S0=r(a,2)^r(a,13)^r(a,22),mj=(a&bb)^(a&cc)^(bb&cc),t2=(S0+mj)|0;h=g;g=f;f=e;e=(d+t1)|0;d=cc;cc=bb;bb=a;a=(t1+t2)|0}
+ H[0]=(H[0]+a)|0;H[1]=(H[1]+bb)|0;H[2]=(H[2]+cc)|0;H[3]=(H[3]+d)|0;H[4]=(H[4]+e)|0;H[5]=(H[5]+f)|0;H[6]=(H[6]+g)|0;H[7]=(H[7]+h)|0}
+ return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('')};
+const sha=async t=>{try{if(window.crypto&&crypto.subtle){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('belance:'+t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}}catch(e){}return sha256js('belance:'+t)};
 const setUI=()=>{const st=!S.cfg.pw;$('pw2w').hidden=!st;$('cvmsg').textContent=st?'Es tu primera vez: crea una contraseña para proteger tu sistema.':'Escribe tu contraseña para entrar.';$('cvgo').textContent=st?'Crear y entrar':'Entrar';$('cverr').textContent=''};
 const setup0=!S.cfg.pw;setUI();
 if(false){$('cvmsg').textContent='Es tu primera vez: crea una contraseña para proteger tu sistema.';$('pw2w').hidden=false;$('pw1').autocomplete='new-password';$('cvgo').textContent='Crear y entrar'}
